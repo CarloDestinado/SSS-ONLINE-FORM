@@ -1,710 +1,149 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSS Personal Record - Modern Application Form</title>
-    <link rel="stylesheet" href="style.css">
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('sssForm');
-            const sameAsHomeAddressCheckbox = document.getElementById('sameAsHomeAddress');
-            const homeAddressGroup = document.getElementById('homeAddressGroup');
-            const placeOfBirthField = document.getElementById('place_of_birth');
-            const successMessage = document.getElementById('successMessage');
-            const resetBtn = document.getElementById('resetBtn');
-            
-            // Address fields for copying
-            const addressFields = ['address_city', 'address_province', 'address_country'];
-            
-            // Toggle home address visibility based on checkbox
-            sameAsHomeAddressCheckbox.addEventListener('change', function() {
-                if (this.checked) {
-                    homeAddressGroup.style.opacity = '0.5';
-                    homeAddressGroup.style.pointerEvents = 'none';
-                    
-                    // Construct address from place of birth
-                    const pob = placeOfBirthField.value;
-                    if (pob) {
-                        const parts = pob.split(',').map(part => part.trim());
-                        if (parts.length >= 2) {
-                            document.getElementById('address_city').value = parts[0] || '';
-                            document.getElementById('address_province').value = parts[1] || '';
-                        }
-                        if (parts.length >= 3) {
-                            document.getElementById('address_country').value = parts[2] || 'PHILIPPINES';
-                        }
-                    }
-                } else {
-                    homeAddressGroup.style.opacity = '1';
-                    homeAddressGroup.style.pointerEvents = 'auto';
-                    addressFields.forEach(fieldId => {
-                        if (fieldId !== 'address_country') {
-                            document.getElementById(fieldId).value = '';
-                        }
-                    });
-                    document.getElementById('address_country').value = 'PHILIPPINES';
-                }
-            });
-            
-            // Copy place of birth to address fields
-            placeOfBirthField.addEventListener('input', function() {
-                if (sameAsHomeAddressCheckbox.checked) {
-                    const pob = this.value;
-                    const parts = pob.split(',').map(part => part.trim());
-                    
-                    if (parts.length >= 2) {
-                        document.getElementById('address_city').value = parts[0] || '';
-                        document.getElementById('address_province').value = parts[1] || '';
-                    }
-                    if (parts.length >= 3) {
-                        document.getElementById('address_country').value = parts[2] || 'PHILIPPINES';
-                    } else {
-                        document.getElementById('address_country').value = 'PHILIPPINES';
-                    }
-                }
-            });
-            
-            // Form validation function
-            function validateForm() {
-                let isValid = true;
-                const errorElements = document.querySelectorAll('.error-message');
-                errorElements.forEach(error => error.style.display = 'none');
-                
-                // Required fields validation
-                const requiredFields = [
-                    {id: 'last_name', name: 'Last Name'},
-                    {id: 'first_name', name: 'First Name'},
-                    {id: 'dob', name: 'Date of Birth'},
-                    {id: 'nationality', name: 'Nationality'},
-                    {id: 'place_of_birth', name: 'Place of Birth'},
-                    {id: 'address_city', name: 'City/Municipality'},
-                    {id: 'address_province', name: 'Province'},
-                    {id: 'address_zip', name: 'ZIP Code'},
-                    {id: 'mobile', name: 'Mobile Number'},
-                    {id: 'email', name: 'Email Address'}
-                ];
-                
-                requiredFields.forEach(field => {
-                    const element = document.getElementById(field.id);
-                    if (!element.value.trim()) {
-                        showError(`${field.id}Error`, `Please enter your ${field.name.toLowerCase()}`);
-                        isValid = false;
-                    }
-                });
-                
-                // Validate sex
-                const sexSelected = document.querySelector('input[name="sex"]:checked');
-                if (!sexSelected) {
-                    showError('sexError', 'Please select your sex');
-                    isValid = false;
-                }
-                
-                // Validate civil status
-                const civilStatusSelected = document.querySelector('input[name="civil_status"]:checked');
-                if (!civilStatusSelected) {
-                    showError('civilStatusError', 'Please select your civil status');
-                    isValid = false;
-                }
-                
-                // Validate mobile number
-                const mobileField = document.getElementById('mobile');
-                const mobileRegex = /^(09|\+639)\d{9}$/;
-                if (mobileField.value && !mobileRegex.test(mobileField.value.replace(/\D/g, ''))) {
-                    showError('mobileError', 'Please enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX)');
-                    isValid = false;
-                }
-                
-                // Validate email
-                const emailField = document.getElementById('email');
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (emailField.value && !emailRegex.test(emailField.value)) {
-                    showError('emailError', 'Please enter a valid email address');
-                    isValid = false;
-                }
-                
-                // Validate date of birth
-                const dobField = document.getElementById('dob');
-                if (dobField.value) {
-                    const dob = new Date(dobField.value);
-                    const today = new Date();
-                    if (dob >= today) {
-                        showError('dobError', 'Date of birth must be in the past');
-                        isValid = false;
-                    }
-                }
-                
-                // Convert text to uppercase
-                const textInputs = form.querySelectorAll('input[type="text"], input[type="email"]');
-                textInputs.forEach(input => {
-                    input.value = input.value.toUpperCase();
-                });
-                
-                return isValid;
-            }
-            
-            function showError(elementId, message) {
-                const element = document.getElementById(elementId);
-                if (element) {
-                    element.textContent = message;
-                    element.style.display = 'block';
-                }
-            }
-            
-            // Form submission
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                if (validateForm()) {
-                    const formData = new FormData(this);
-                    formData.append('same_as_home_address', sameAsHomeAddressCheckbox.checked ? '1' : '0');
-                    
-                    // Show loading state
-                    const submitBtn = form.querySelector('.btn-primary');
-                    const originalText = submitBtn.innerHTML;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-                    submitBtn.disabled = true;
-                    
-                    fetch('process.php', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            successMessage.textContent = data.message;
-                            successMessage.style.display = 'block';
-                            window.scrollTo({top: 0, behavior: 'smooth'});
-                            
-                            setTimeout(() => {
-                                form.reset();
-                                successMessage.style.display = 'none';
-                                homeAddressGroup.style.opacity = '1';
-                                homeAddressGroup.style.pointerEvents = 'auto';
-                            }, 3000);
-                        } else {
-                            alert('Error: ' + (data.message || 'Submission failed'));
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('Network error. Please try again.');
-                    })
-                    .finally(() => {
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.disabled = false;
-                    });
-                }
-            });
-            
-            // Reset form
-            resetBtn.addEventListener('click', function() {
-                if (confirm('Reset form? All entered data will be lost.')) {
-                    form.reset();
-                    homeAddressGroup.style.opacity = '1';
-                    homeAddressGroup.style.pointerEvents = 'auto';
-                    document.querySelectorAll('.error-message').forEach(msg => msg.style.display = 'none');
-                    successMessage.style.display = 'none';
-                }
-            });
-            
-            // Auto-format mobile number
-            const mobileInput = document.getElementById('mobile');
-            mobileInput.addEventListener('input', function(e) {
-                let value = e.target.value.replace(/\D/g, '');
-                if (value.startsWith('63') && value.length === 12) {
-                    value = '+63' + value.substring(2);
-                } else if (value.startsWith('9') && value.length === 10) {
-                    value = '0' + value;
-                }
-                e.target.value = value;
-            });
-            
-            // Add character counters for textareas
-            const textareas = document.querySelectorAll('.form-textarea');
-            textareas.forEach(textarea => {
-                const counter = document.createElement('div');
-                counter.className = 'char-counter';
-                counter.style.fontSize = '12px';
-                counter.style.color = 'var(--text-secondary)';
-                counter.style.textAlign = 'right';
-                counter.style.marginTop = '5px';
-                textarea.parentNode.appendChild(counter);
-                
-                textarea.addEventListener('input', function() {
-                    counter.textContent = `${this.value.length} characters`;
-                });
-            });
-        });
-    </script>
-</head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <h1>SSS Personal Record Form</h1>
-            <p>Social Security System | Republic of the Philippines</p>
-            <p class="form-subtitle">For Issuance of SS Number - Online Application</p>
-        </div>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
 
-        <!-- Success Message -->
-        <div id="successMessage" class="status-message success-message" style="display: none;">Form submitted successfully! Data has been saved to the database.</div>
+body {
+    background-color: #f4f6f8;
+    color: #333;
+    line-height: 1.5;
+    padding: 20px;
+}
 
-        <!-- Main Form -->
-        <form id="sssForm" action="process.php" method="POST" class="form-card">
-            <!-- Part I: Personal Information -->
-            <div class="form-section">
-                <h2 class="section-title">Part I: Personal Information</h2>
-                <p class="section-subtitle">To be filled out by the registrant</p>
-                
-                <!-- A. Personal Data -->
-                <div class="subsection">
-                    <h3 style="margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">A. Personal Data</h3>
-                    
-                    <div class="form-grid">
-                        <!-- Name -->
-                        <div class="form-group">
-                            <label class="form-label required">Last Name</label>
-                            <input type="text" name="last_name" id="last_name" class="form-input" placeholder="Enter last name" required>
-                            <div id="lastNameError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label required">First Name</label>
-                            <input type="text" name="first_name" id="first_name" class="form-input" placeholder="Enter first name" required>
-                            <div id="firstNameError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Middle Name</label>
-                            <input type="text" name="middle_name" id="middle_name" class="form-input" placeholder="Enter middle name">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Suffix</label>
-                            <input type="text" name="suffix" id="suffix" class="form-input" placeholder="JR/SR/III" style="width: 100px;">
-                        </div>
-                    </div>
-                    
-                    <div class="form-grid">
-                        <!-- Date of Birth -->
-                        <div class="form-group">
-                            <label class="form-label required">Date of Birth</label>
-                            <input type="date" name="dob" id="dob" class="form-input" required>
-                            <div id="dobError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <!-- Sex -->
-                        <div class="form-group">
-                            <label class="form-label required">Sex</label>
-                            <div class="radio-group">
-                                <div class="radio-item">
-                                    <input type="radio" name="sex" id="male" value="Male" required>
-                                    <label for="male">Male</label>
-                                </div>
-                                <div class="radio-item">
-                                    <input type="radio" name="sex" id="female" value="Female">
-                                    <label for="female">Female</label>
-                                </div>
-                            </div>
-                            <div id="sexError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <!-- Civil Status -->
-                        <div class="form-group">
-                            <label class="form-label required">Civil Status</label>
-                            <div class="checkbox-group">
-                                <div class="checkbox-item">
-                                    <input type="radio" name="civil_status" id="single" value="Single" required>
-                                    <label for="single">Single</label>
-                                </div>
-                                <div class="checkbox-item">
-                                    <input type="radio" name="civil_status" id="married" value="Married">
-                                    <label for="married">Married</label>
-                                </div>
-                                <div class="checkbox-item">
-                                    <input type="radio" name="civil_status" id="widowed" value="Widowed">
-                                    <label for="widowed">Widowed</label>
-                                </div>
-                                <div class="checkbox-item">
-                                    <input type="radio" name="civil_status" id="legally_separated" value="Legally Separated">
-                                    <label for="legally_separated">Legally Separated</label>
-                                </div>
-                                <div class="checkbox-item">
-                                    <input type="radio" name="civil_status" id="others" value="Others">
-                                    <label for="others">Others</label>
-                                </div>
-                            </div>
-                            <div id="civilStatusError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <!-- TIN -->
-                        <div class="form-group">
-                            <label class="form-label">Tax Identification Number (TIN)</label>
-                            <input type="text" name="tin" id="tin" class="form-input" placeholder="XXX-XXX-XXX-XXX">
-                        </div>
-                    </div>
-                    
-                    <!-- Nationality, Religion, Place of Birth -->
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label required">Nationality</label>
-                            <input type="text" name="nationality" id="nationality" class="form-input" placeholder="e.g., Filipino" required>
-                            <div id="nationalityError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Religion</label>
-                            <input type="text" name="religion" id="religion" class="form-input" placeholder="Enter religion">
-                        </div>
-                    </div>
-                    
-                    <!-- Place of Birth with Checkbox -->
-                    <div class="place-of-birth-section">
-                        <label class="form-label required">Place of Birth</label>
-                        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 10px;">
-                            City/Municipality, Province, Country (if from outside the Philippines)
-                        </p>
-                        <textarea name="place_of_birth" id="place_of_birth" class="form-textarea" 
-                                  placeholder="Example: Manila, Metro Manila, Philippines" required></textarea>
-                        <div id="placeOfBirthError" class="error-message" style="display: none;"></div>
-                        
-                        <div class="checkbox-toggle">
-                            <input type="checkbox" id="sameAsHomeAddress">
-                            <label for="sameAsHomeAddress">The same with Home Address</label>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Home Address -->
-                <div style="margin-top: 30px;">
-                    <h3 style="margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Home Address</h3>
-                    
-                    <div class="address-grid">
-                        <div class="address-item">
-                            <label class="form-label">House/Unit No. & Building Name</label>
-                            <input type="text" name="address_unit" id="address_unit" class="form-input">
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label">Street & Block No.</label>
-                            <input type="text" name="address_street" id="address_street" class="form-input">
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label">Subdivision</label>
-                            <input type="text" name="address_subdivision" id="address_subdivision" class="form-input">
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label">Barangay/District/Town</label>
-                            <input type="text" name="address_barangay" id="address_barangay" class="form-input">
-                        </div>
-                    </div>
-                    
-                    <div class="address-grid" id="homeAddressGroup">
-                        <div class="address-item">
-                            <label class="form-label required">City/Municipality</label>
-                            <input type="text" name="address_city" id="address_city" class="form-input" required>
-                            <div id="cityError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label required">Province</label>
-                            <input type="text" name="address_province" id="address_province" class="form-input" required>
-                            <div id="provinceError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label required">Country</label>
-                            <input type="text" name="address_country" id="address_country" class="form-input" value="PHILIPPINES" required>
-                        </div>
-                        
-                        <div class="address-item">
-                            <label class="form-label required">ZIP Code</label>
-                            <input type="text" name="address_zip" id="address_zip" class="form-input" required>
-                            <div id="zipError" class="error-message" style="display: none;"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Contact Information -->
-                <div style="margin-top: 30px;">
-                    <h3 style="margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Contact Information</h3>
-                    
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label required">Mobile/Cellphone Number</label>
-                            <input type="tel" name="mobile" id="mobile" class="form-input" placeholder="09171234567" required>
-                            <div id="mobileError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label required">Email Address</label>
-                            <input type="email" name="email" id="email" class="form-input" placeholder="name@example.com" required>
-                            <div id="emailError" class="error-message" style="display: none;"></div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Telephone Number</label>
-                            <input type="tel" name="telephone" id="telephone" class="form-input" placeholder="+63 2 1234567">
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Parents Information -->
-                <div style="margin-top: 30px;">
-                    <h3 style="margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Parents Information</h3>
-                    
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Father's Last Name</label>
-                            <input type="text" name="father_last_name" id="father_last_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Father's First Name</label>
-                            <input type="text" name="father_first_name" id="father_first_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Father's Middle Name</label>
-                            <input type="text" name="father_middle_name" id="father_middle_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Father's Suffix</label>
-                            <input type="text" name="father_suffix" id="father_suffix" class="form-input" style="width: 100px;">
-                        </div>
-                    </div>
-                    
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Mother's Maiden Last Name</label>
-                            <input type="text" name="mother_last_name" id="mother_last_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Mother's First Name</label>
-                            <input type="text" name="mother_first_name" id="mother_first_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Mother's Middle Name</label>
-                            <input type="text" name="mother_middle_name" id="mother_middle_name" class="form-input">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Mother's Suffix</label>
-                            <input type="text" name="mother_suffix" id="mother_suffix" class="form-input" style="width: 100px;">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Part II: Dependents/Beneficiaries -->
-            <div class="form-section">
-                <h2 class="section-title">Part II: Dependents/Beneficiaries</h2>
-                
-                <div class="dependent-section">
-                    <table class="dependent-table">
-                        <thead>
-                            <tr>
-                                <th colspan="4">Name</th>
-                                <th>Date of Birth</th>
-                                <th>Relationship</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="6" style="background: #f0f7ff; font-weight: 600;">Spouse</td>
-                            </tr>
-                            <tr>
-                                <td><input type="text" name="spouse_last_name" class="form-input" placeholder="Last Name"></td>
-                                <td><input type="text" name="spouse_first_name" class="form-input" placeholder="First Name"></td>
-                                <td><input type="text" name="spouse_middle_name" class="form-input" placeholder="Middle Name"></td>
-                                <td><input type="text" name="spouse_suffix" class="form-input" placeholder="Suffix" style="width: 60px;"></td>
-                                <td><input type="date" name="spouse_dob" class="form-input"></td>
-                                <td>Spouse</td>
-                            </tr>
-                            <tr>
-                                <td colspan="6" style="background: #f0f7ff; font-weight: 600;">Children</td>
-                            </tr>
-                            <!-- Child 1 -->
-                            <tr>
-                                <td><input type="text" name="child1_last_name" class="form-input" placeholder="Last Name"></td>
-                                <td><input type="text" name="child1_first_name" class="form-input" placeholder="First Name"></td>
-                                <td><input type="text" name="child1_middle_name" class="form-input" placeholder="Middle Name"></td>
-                                <td><input type="text" name="child1_suffix" class="form-input" placeholder="Suffix" style="width: 60px;"></td>
-                                <td><input type="date" name="child1_dob" class="form-input"></td>
-                                <td>
-                                    <select name="child1_relationship" class="form-select">
-                                        <option value="Child">Child</option>
-                                        <option value="Legitimate Child">Legitimate Child</option>
-                                        <option value="Illegitimate Child">Illegitimate Child</option>
-                                    </select>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    
-                    <div style="margin-top: 15px; text-align: right;">
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="additional_sheet">
-                            <label for="additional_sheet">Check this box if using additional sheet</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Part III: Employment Information -->
-            <div class="form-section">
-                <h2 class="section-title">Part III: Employment Information</h2>
-                
-                <div class="employment-grid">
-                    <!-- Self-Employed -->
-                    <div class="employment-card">
-                        <div class="employment-title">Self-Employed (SE)</div>
-                        <div class="form-group">
-                            <label class="form-label">Profession/Business</label>
-                            <input type="text" name="se_profession" class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Year Started</label>
-                            <input type="text" name="se_year_started" class="form-input" placeholder="YYYY">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Monthly Earnings (₱)</label>
-                            <input type="text" name="se_monthly_earnings" class="form-input">
-                        </div>
-                    </div>
-                    
-                    <!-- Overseas Filipino Worker -->
-                    <div class="employment-card">
-                        <div class="employment-title">Overseas Filipino Worker (OFW)</div>
-                        <div class="form-group">
-                            <label class="form-label">Foreign Address</label>
-                            <input type="text" name="ofw_foreign_address" class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Monthly Earnings (₱)</label>
-                            <input type="text" name="ofw_monthly_earnings" class="form-input">
-                        </div>
-                    </div>
-                    
-                    <!-- Non-Working Spouse -->
-                    <div class="employment-card">
-                        <div class="employment-title">Non-Working Spouse (NWS)</div>
-                        <div class="form-group">
-                            <label class="form-label">Spouse's SS Number</label>
-                            <input type="text" name="nws_spouse_sss" class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Spouse's Monthly Income (₱)</label>
-                            <input type="text" name="nws_spouse_income" class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Flexi-Fund Program</label>
-                            <div class="radio-group">
-                                <div class="radio-item">
-                                    <input type="radio" name="flexi_fund" value="YES">
-                                    <label>YES</label>
-                                </div>
-                                <div class="radio-item">
-                                    <input type="radio" name="flexi_fund" value="NO">
-                                    <label>NO</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Part IV: Certification -->
-            <div class="certification-section">
-                <div class="certification-header">
-                    <h3>Part IV: Certification</h3>
-                    <p>I certify that the information provided in this form are true and correct.</p>
-                    <p style="font-size: 12px; font-style: italic;">
-                        (If registrant cannot sign, affix fingerprints in the presence of an SSS personnel.)
-                    </p>
-                </div>
-                
-                <div style="text-align: center; margin: 20px 0;">
-                    <p style="font-weight: 600; color: #e65100;">
-                        Registrant is required to affix fingerprints.
-                    </p>
-                </div>
-                
-                <div class="signature-grid">
-                    <div class="signature-box">
-                        <label>Printed Name</label>
-                        <input type="text" name="printed_name" class="form-input">
-                    </div>
-                    
-                    <div class="signature-box">
-                        <label>Signature</label>
-                        <div class="signature-field">Signature Area</div>
-                    </div>
-                    
-                    <div class="signature-box">
-                        <label>Date</label>
-                        <input type="date" name="certification_date" class="form-input">
-                    </div>
-                    
-                    <div class="signature-box">
-                        <label>Right Thumb Mark</label>
-                        <div class="signature-field">Thumbprint Area</div>
-                    </div>
-                    
-                    <div class="signature-box">
-                        <label>Right Index Finger</label>
-                        <div class="signature-field">Fingerprint Area</div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Part V: For SSS Use Only -->
-            <div class="part-two">
-                <h2 class="section-title">Part V: For SSS Use Only</h2>
-                
-                <div class="sss-use-only">
-                    <div class="signature-grid">
-                        <div class="signature-box">
-                            <label>Alphabet Code (For SE)</label>
-                            <div class="signature-field"></div>
-                        </div>
-                        
-                        <div class="signature-box">
-                            <label>Working Spouse's Name (For NWS)</label>
-                            <div class="signature-field"></div>
-                        </div>
-                        
-                        <div class="signature-box">
-                            <label>Received By Representative</label>
-                            <div class="signature-field"></div>
-                        </div>
-                        
-                        <div class="signature-box" style="grid-column: span 2;">
-                            <label>Received & Processed By SSS Branch</label>
-                            <div class="signature-field"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Form Actions -->
-            <div class="form-actions">
-                <button type="button" id="resetBtn" class="btn btn-secondary">Reset Form</button>
-                <button type="submit" class="btn btn-primary">Submit Application</button>
-            </div>
-        </form>
-        
-        <!-- Footer -->
-        <div style="text-align: center; margin-top: 30px; padding: 20px; color: var(--text-secondary); font-size: 12px;">
-            <p>© 2023 Social Security System. This form is for educational purposes only.</p>
-            <p>Form Code: COV-01214 (09-2015) | Version 1.0</p>
-        </div>
-    </div>
-</body>
-</html>
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+h1 {
+    font-size: 28px;
+    color: #003366;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+h3 {
+    font-size: 20px;
+    color: #0055a5;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #d1d9e6;
+    padding-bottom: 5px;
+}
+
+p {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #555;
+    font-size: 14px;
+}
+
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+form h3 {
+    grid-column: 1 / -1;
+}
+
+form input[type="text"],
+form input[type="email"],
+form input[type="date"],
+form textarea,
+form select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #c4c4c4;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    border-color: #003366;
+    box-shadow: 0 0 5px rgba(0, 51, 102, 0.2);
+    outline: none;
+}
+
+form label {
+    display: inline-block;
+    margin-right: 15px;
+    font-size: 14px;
+    color: #333;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+button {
+    background-color: #003366;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    margin: 10px 5px 0 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background-color: #0055a5;
+}
+
+#homeAddressGroup {
+    transition: opacity 0.3s ease;
+    grid-column: 1 / -1;
+}
+
+label[for="sameAsHomeAddress"] {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 22px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+    form input[type="text"],
+    form input[type="email"],
+    form input[type="date"],
+    form textarea,
+    form select {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+}

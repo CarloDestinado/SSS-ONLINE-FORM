@@ -1,304 +1,160 @@
 <?php
-// Enable error reporting
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Include database configuration
+session_start();
 require_once 'config.php';
 
-// Set response header to JSON
-header('Content-Type: application/json');
-
-// Initialize response array
-$response = ['success' => false, 'message' => ''];
-
-// Check if form is submitted
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Get and sanitize form data
-    $data = [];
-    
-    // Personal Information
-    $data['last_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['last_name'] ?? '')));
-    $data['first_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['first_name'] ?? '')));
-    $data['middle_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['middle_name'] ?? '')));
-    $data['suffix'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['suffix'] ?? '')));
-    $data['dob'] = mysqli_real_escape_string($conn, trim($_POST['dob'] ?? ''));
-    $data['sex'] = mysqli_real_escape_string($conn, trim($_POST['sex'] ?? ''));
-    $data['civil_status'] = mysqli_real_escape_string($conn, trim($_POST['civil_status'] ?? ''));
-    $data['tin'] = mysqli_real_escape_string($conn, trim($_POST['tin'] ?? ''));
-    $data['nationality'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['nationality'] ?? '')));
-    $data['religion'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['religion'] ?? '')));
-    $data['place_of_birth'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['place_of_birth'] ?? '')));
-    
-    // Home Address
-    $data['address_unit'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_unit'] ?? '')));
-    $data['address_street'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_street'] ?? '')));
-    $data['address_subdivision'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_subdivision'] ?? '')));
-    $data['address_barangay'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_barangay'] ?? '')));
-    $data['address_city'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_city'] ?? '')));
-    $data['address_province'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_province'] ?? '')));
-    $data['address_country'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['address_country'] ?? '')));
-    $data['address_zip'] = mysqli_real_escape_string($conn, trim($_POST['address_zip'] ?? ''));
-    $data['same_as_home_address'] = isset($_POST['same_as_home_address']) ? 1 : 0;
-    
-    // Contact Information
-    $data['mobile'] = mysqli_real_escape_string($conn, trim($_POST['mobile'] ?? ''));
-    $data['email'] = mysqli_real_escape_string($conn, strtolower(trim($_POST['email'] ?? '')));
-    $data['telephone'] = mysqli_real_escape_string($conn, trim($_POST['telephone'] ?? ''));
-    
-    // Parents Information
-    $data['father_last_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['father_last_name'] ?? '')));
-    $data['father_first_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['father_first_name'] ?? '')));
-    $data['father_middle_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['father_middle_name'] ?? '')));
-    $data['father_suffix'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['father_suffix'] ?? '')));
-    
-    $data['mother_last_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['mother_last_name'] ?? '')));
-    $data['mother_first_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['mother_first_name'] ?? '')));
-    $data['mother_middle_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['mother_middle_name'] ?? '')));
-    $data['mother_suffix'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['mother_suffix'] ?? '')));
-    
-    // Spouse Information
-    $data['spouse_last_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['spouse_last_name'] ?? '')));
-    $data['spouse_first_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['spouse_first_name'] ?? '')));
-    $data['spouse_middle_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['spouse_middle_name'] ?? '')));
-    $data['spouse_suffix'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['spouse_suffix'] ?? '')));
-    $data['spouse_dob'] = mysqli_real_escape_string($conn, trim($_POST['spouse_dob'] ?? ''));
-    
-    // Child Information
-    $data['child1_last_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['child1_last_name'] ?? '')));
-    $data['child1_first_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['child1_first_name'] ?? '')));
-    $data['child1_middle_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['child1_middle_name'] ?? '')));
-    $data['child1_suffix'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['child1_suffix'] ?? '')));
-    $data['child1_dob'] = mysqli_real_escape_string($conn, trim($_POST['child1_dob'] ?? ''));
-    $data['child1_relationship'] = mysqli_real_escape_string($conn, trim($_POST['child1_relationship'] ?? ''));
-    
-    // Employment Information
-    $data['se_profession'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['se_profession'] ?? '')));
-    $data['se_year_started'] = mysqli_real_escape_string($conn, trim($_POST['se_year_started'] ?? ''));
-    $data['se_monthly_earnings'] = mysqli_real_escape_string($conn, trim($_POST['se_monthly_earnings'] ?? ''));
-    
-    $data['ofw_foreign_address'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['ofw_foreign_address'] ?? '')));
-    $data['ofw_monthly_earnings'] = mysqli_real_escape_string($conn, trim($_POST['ofw_monthly_earnings'] ?? ''));
-    
-    $data['nws_spouse_sss'] = mysqli_real_escape_string($conn, trim($_POST['nws_spouse_sss'] ?? ''));
-    $data['nws_spouse_income'] = mysqli_real_escape_string($conn, trim($_POST['nws_spouse_income'] ?? ''));
-    $data['flexi_fund'] = mysqli_real_escape_string($conn, trim($_POST['flexi_fund'] ?? ''));
-    
-    // Certification
-    $data['printed_name'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['printed_name'] ?? '')));
-    $data['certification_date'] = mysqli_real_escape_string($conn, trim($_POST['certification_date'] ?? ''));
-    $data['additional_sheet'] = isset($_POST['additional_sheet']) ? 1 : 0;
-    
-    // Server-side validation
-    $errors = [];
-    
-    // Required fields validation
-    $requiredFields = [
-        'last_name' => 'Last Name',
-        'first_name' => 'First Name',
-        'dob' => 'Date of Birth',
-        'sex' => 'Sex',
-        'civil_status' => 'Civil Status',
-        'nationality' => 'Nationality',
-        'place_of_birth' => 'Place of Birth',
-        'address_city' => 'City/Municipality',
-        'address_province' => 'Province',
-        'address_zip' => 'ZIP Code',
-        'mobile' => 'Mobile Number',
-        'email' => 'Email Address'
-    ];
-    
-    foreach ($requiredFields as $field => $label) {
-        if (empty($data[$field])) {
-            $errors[] = "$label is required";
-        }
-    }
-    
-    // Email validation
-    if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Invalid email format';
-    }
-    
-    // Mobile validation (Philippines format)
-    if (!empty($data['mobile'])) {
-        $mobile = preg_replace('/\D/', '', $data['mobile']);
-        if (!preg_match('/^(09|639)\d{9}$/', $mobile)) {
-            $errors[] = 'Invalid mobile number format (must be 09XXXXXXXXX or +639XXXXXXXXX)';
-        }
-    }
-    
-    // Date validation
-    if (!empty($data['dob'])) {
-        $dobDate = new DateTime($data['dob']);
-        $today = new DateTime();
-        if ($dobDate >= $today) {
-            $errors[] = 'Date of Birth must be in the past';
-        }
-    }
-    
-    // If there are validation errors
-    if (!empty($errors)) {
-        $response['message'] = implode('<br>', $errors);
-        echo json_encode($response);
-        exit;
-    }
-    
-    // Start transaction
-    mysqli_begin_transaction($conn);
-    
-    try {
-        // 1. Insert into applicants table
-        $sql_applicant = "INSERT INTO applicants (
-            last_name, first_name, middle_name, suffix, dob, sex, civil_status, tin,
-            nationality, religion, place_of_birth,
-            mobile, email, telephone, printed_name, certification_date
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        
-        $stmt = mysqli_prepare($conn, $sql_applicant);
-        mysqli_stmt_bind_param($stmt, "ssssssssssssssss",
-            $data['last_name'], $data['first_name'], $data['middle_name'], $data['suffix'],
-            $data['dob'], $data['sex'], $data['civil_status'], $data['tin'],
-            $data['nationality'], $data['religion'], $data['place_of_birth'],
-            $data['mobile'], $data['email'], $data['telephone'], $data['printed_name'], $data['certification_date']
-        );
-        
-        if (!mysqli_stmt_execute($stmt)) {
-            throw new Exception('Error inserting applicant: ' . mysqli_error($conn));
-        }
-        
-        $applicant_id = mysqli_insert_id($conn);
-        mysqli_stmt_close($stmt);
-        
-        // 2. Insert into applicant_addresses table
-        $sql_address = "INSERT INTO applicant_addresses (
-            applicant_id, address_unit, address_street, address_subdivision, address_barangay,
-            address_city, address_province, address_country, address_zip, same_as_place_of_birth
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        
-        $stmt = mysqli_prepare($conn, $sql_address);
-        mysqli_stmt_bind_param($stmt, "issssssssi",
-            $applicant_id, $data['address_unit'], $data['address_street'], $data['address_subdivision'],
-            $data['address_barangay'], $data['address_city'], $data['address_province'],
-            $data['address_country'], $data['address_zip'], $data['same_as_home_address']
-        );
-        
-        if (!mysqli_stmt_execute($stmt)) {
-            throw new Exception('Error inserting address: ' . mysqli_error($conn));
-        }
-        mysqli_stmt_close($stmt);
-        
-        // 3. Insert into applicant_parents table
-        $sql_parents = "INSERT INTO applicant_parents (
-            applicant_id, father_last_name, father_first_name, father_middle_name, father_suffix,
-            mother_last_name, mother_first_name, mother_middle_name, mother_suffix
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        
-        $stmt = mysqli_prepare($conn, $sql_parents);
-        mysqli_stmt_bind_param($stmt, "issssssss",
-            $applicant_id, $data['father_last_name'], $data['father_first_name'], $data['father_middle_name'],
-            $data['father_suffix'], $data['mother_last_name'], $data['mother_first_name'],
-            $data['mother_middle_name'], $data['mother_suffix']
-        );
-        
-        if (!mysqli_stmt_execute($stmt)) {
-            throw new Exception('Error inserting parents info: ' . mysqli_error($conn));
-        }
-        mysqli_stmt_close($stmt);
-        
-        // 4. Insert into applicant_spouse table (only if spouse data exists)
-        if (!empty($data['spouse_first_name'])) {
-            $sql_spouse = "INSERT INTO applicant_spouse (
-                applicant_id, spouse_last_name, spouse_first_name, spouse_middle_name, spouse_suffix, spouse_dob
-            ) VALUES (?, ?, ?, ?, ?, ?)";
-            
-            $stmt = mysqli_prepare($conn, $sql_spouse);
-            mysqli_stmt_bind_param($stmt, "isssss",
-                $applicant_id, $data['spouse_last_name'], $data['spouse_first_name'],
-                $data['spouse_middle_name'], $data['spouse_suffix'], $data['spouse_dob']
-            );
-            
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new Exception('Error inserting spouse info: ' . mysqli_error($conn));
-            }
-            mysqli_stmt_close($stmt);
-        }
-        
-        // 5. Insert into applicant_children table (only if child data exists)
-        if (!empty($data['child1_first_name'])) {
-            $sql_child = "INSERT INTO applicant_children (
-                applicant_id, child_last_name, child_first_name, child_middle_name, child_suffix, child_dob, relationship
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            
-            $stmt = mysqli_prepare($conn, $sql_child);
-            mysqli_stmt_bind_param($stmt, "issssss",
-                $applicant_id, $data['child1_last_name'], $data['child1_first_name'],
-                $data['child1_middle_name'], $data['child1_suffix'], $data['child1_dob'], $data['child1_relationship']
-            );
-            
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new Exception('Error inserting child info: ' . mysqli_error($conn));
-            }
-            mysqli_stmt_close($stmt);
-        }
-        
-        // 6. Insert into applicant_employment table (only if employment data exists)
-        if (!empty($data['se_profession']) || !empty($data['ofw_foreign_address']) || !empty($data['nws_spouse_sss'])) {
-            $employment_type = '';
-            if (!empty($data['se_profession'])) $employment_type = 'Self-Employed';
-            elseif (!empty($data['ofw_foreign_address'])) $employment_type = 'OFW';
-            elseif (!empty($data['nws_spouse_sss'])) $employment_type = 'Non-Working Spouse';
-            
-            $sql_employment = "INSERT INTO applicant_employment (
-                applicant_id, employment_type,
-                se_profession, se_year_started, se_monthly_earnings,
-                ofw_foreign_address, ofw_monthly_earnings,
-                nws_spouse_sss, nws_spouse_income, flexi_fund
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            
-            $stmt = mysqli_prepare($conn, $sql_employment);
-            mysqli_stmt_bind_param($stmt, "isssdsdsss",
-                $applicant_id, $employment_type,
-                $data['se_profession'], $data['se_year_started'], $data['se_monthly_earnings'],
-                $data['ofw_foreign_address'], $data['ofw_monthly_earnings'],
-                $data['nws_spouse_sss'], $data['nws_spouse_income'], $data['flexi_fund']
-            );
-            
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new Exception('Error inserting employment info: ' . mysqli_error($conn));
-            }
-            mysqli_stmt_close($stmt);
-        }
-        
-        // 7. Insert into applicant_certification table
-        $sql_cert = "INSERT INTO applicant_certification (applicant_id, additional_sheet) VALUES (?, ?)";
-        
-        $stmt = mysqli_prepare($conn, $sql_cert);
-        mysqli_stmt_bind_param($stmt, "ii", $applicant_id, $data['additional_sheet']);
-        
-        if (!mysqli_stmt_execute($stmt)) {
-            throw new Exception('Error inserting certification info: ' . mysqli_error($conn));
-        }
-        mysqli_stmt_close($stmt);
-        
-        // Commit transaction
-        mysqli_commit($conn);
-        
-        $response['success'] = true;
-        $response['message'] = 'SSS Personal Record submitted successfully! Data has been saved to the database.';
-        
-    } catch (Exception $e) {
-        // Rollback transaction on error
-        mysqli_rollback($conn);
-        $response['message'] = 'Database error: ' . $e->getMessage();
-    }
-    
-} else {
-    $response['message'] = 'Invalid request method';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $_SESSION['error'] = 'Invalid request method.';
+    header('Location: form.php');
+    exit;
 }
 
-// Close database connection
-mysqli_close($conn);
+function clean($conn, $value, $upper = false) {
+    $value = trim($value ?? '');
+    if ($upper) {
+        $value = strtoupper($value);
+    }
+    return mysqli_real_escape_string($conn, $value);
+}
 
-// Return JSON response
-echo json_encode($response);
-?>
+$data = [];
+
+$data['last_name'] = clean($conn, $_POST['last_name'], true);
+$data['first_name'] = clean($conn, $_POST['first_name'], true);
+$data['middle_name'] = clean($conn, $_POST['middle_name'], true);
+$data['suffix'] = clean($conn, $_POST['suffix'], true);
+$data['dob'] = clean($conn, $_POST['dob']);
+$data['sex'] = clean($conn, $_POST['sex']);
+$data['civil_status'] = clean($conn, $_POST['civil_status']);
+$data['tin'] = clean($conn, $_POST['tin']);
+$data['nationality'] = clean($conn, $_POST['nationality'], true);
+$data['religion'] = clean($conn, $_POST['religion'], true);
+$data['place_of_birth'] = clean($conn, $_POST['place_of_birth'], true);
+
+$data['address_unit'] = clean($conn, $_POST['address_unit'], true);
+$data['address_street'] = clean($conn, $_POST['address_street'], true);
+$data['address_subdivision'] = clean($conn, $_POST['address_subdivision'], true);
+$data['address_barangay'] = clean($conn, $_POST['address_barangay'], true);
+$data['address_city'] = clean($conn, $_POST['address_city'], true);
+$data['address_province'] = clean($conn, $_POST['address_province'], true);
+$data['address_country'] = clean($conn, $_POST['address_country'], true);
+$data['address_zip'] = clean($conn, $_POST['address_zip']);
+$data['same_as_home_address'] = isset($_POST['same_as_home_address']) ? 1 : 0;
+
+$data['mobile'] = clean($conn, $_POST['mobile']);
+$data['email'] = strtolower(clean($conn, $_POST['email']));
+$data['telephone'] = clean($conn, $_POST['telephone']);
+
+$data['father_last_name'] = clean($conn, $_POST['father_last_name'], true);
+$data['father_first_name'] = clean($conn, $_POST['father_first_name'], true);
+$data['father_middle_name'] = clean($conn, $_POST['father_middle_name'], true);
+$data['father_suffix'] = clean($conn, $_POST['father_suffix'], true);
+
+$data['mother_last_name'] = clean($conn, $_POST['mother_last_name'], true);
+$data['mother_first_name'] = clean($conn, $_POST['mother_first_name'], true);
+$data['mother_middle_name'] = clean($conn, $_POST['mother_middle_name'], true);
+$data['mother_suffix'] = clean($conn, $_POST['mother_suffix'], true);
+
+$data['spouse_last_name'] = clean($conn, $_POST['spouse_last_name'], true);
+$data['spouse_first_name'] = clean($conn, $_POST['spouse_first_name'], true);
+$data['spouse_middle_name'] = clean($conn, $_POST['spouse_middle_name'], true);
+$data['spouse_suffix'] = clean($conn, $_POST['spouse_suffix'], true);
+$data['spouse_dob'] = clean($conn, $_POST['spouse_dob']);
+
+$data['child1_last_name'] = clean($conn, $_POST['child1_last_name'], true);
+$data['child1_first_name'] = clean($conn, $_POST['child1_first_name'], true);
+$data['child1_middle_name'] = clean($conn, $_POST['child1_middle_name'], true);
+$data['child1_suffix'] = clean($conn, $_POST['child1_suffix'], true);
+$data['child1_dob'] = clean($conn, $_POST['child1_dob']);
+$data['child1_relationship'] = clean($conn, $_POST['child1_relationship']);
+
+$data['se_profession'] = clean($conn, $_POST['se_profession'], true);
+$data['se_year_started'] = clean($conn, $_POST['se_year_started']);
+$data['se_monthly_earnings'] = clean($conn, $_POST['se_monthly_earnings']);
+$data['ofw_foreign_address'] = clean($conn, $_POST['ofw_foreign_address'], true);
+$data['ofw_monthly_earnings'] = clean($conn, $_POST['ofw_monthly_earnings']);
+$data['nws_spouse_sss'] = clean($conn, $_POST['nws_spouse_sss']);
+$data['nws_spouse_income'] = clean($conn, $_POST['nws_spouse_income']);
+$data['flexi_fund'] = clean($conn, $_POST['flexi_fund']);
+$data['printed_name'] = clean($conn, $_POST['printed_name'], true);
+$data['certification_date'] = clean($conn, $_POST['certification_date']);
+$data['additional_sheet'] = isset($_POST['additional_sheet']) ? 1 : 0;
+
+$errors = [];
+$required = [
+    'last_name','first_name','dob','sex','civil_status',
+    'nationality','place_of_birth','address_city',
+    'address_province','address_zip','mobile','email'
+];
+
+foreach ($required as $field) {
+    if (empty($data[$field])) {
+        $errors[] = ucfirst(str_replace('_',' ', $field)) . ' is required.';
+    }
+}
+
+if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+    $errors[] = 'Invalid email format.';
+}
+
+if (!preg_match('/^(09|639)\d{9}$/', preg_replace('/\D/', '', $data['mobile']))) {
+    $errors[] = 'Invalid Philippine mobile number.';
+}
+
+if (!empty($errors)) {
+    $_SESSION['error'] = implode('<br>', $errors);
+    header('Location: form.php');
+    exit;
+}
+
+mysqli_begin_transaction($conn);
+
+try {
+    $stmt = mysqli_prepare($conn, "
+        INSERT INTO applicants 
+        (last_name, first_name, middle_name, suffix, dob, sex, civil_status, tin,
+         nationality, religion, place_of_birth, mobile, email, telephone,
+         printed_name, certification_date)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ");
+    mysqli_stmt_bind_param($stmt, "ssssssssssssssss",
+        $data['last_name'], $data['first_name'], $data['middle_name'], $data['suffix'],
+        $data['dob'], $data['sex'], $data['civil_status'], $data['tin'],
+        $data['nationality'], $data['religion'], $data['place_of_birth'],
+        $data['mobile'], $data['email'], $data['telephone'],
+        $data['printed_name'], $data['certification_date']
+    );
+    mysqli_stmt_execute($stmt);
+    $applicant_id = mysqli_insert_id($conn);
+    mysqli_stmt_close($stmt);
+
+    $stmt = mysqli_prepare($conn, "
+        INSERT INTO applicant_addresses
+        (applicant_id, address_unit, address_street, address_subdivision,
+         address_barangay, address_city, address_province,
+         address_country, address_zip, same_as_place_of_birth)
+        VALUES (?,?,?,?,?,?,?,?,?,?)
+    ");
+    mysqli_stmt_bind_param($stmt, "issssssssi",
+        $applicant_id, $data['address_unit'], $data['address_street'],
+        $data['address_subdivision'], $data['address_barangay'],
+        $data['address_city'], $data['address_province'],
+        $data['address_country'], $data['address_zip'],
+        $data['same_as_home_address']
+    );
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    mysqli_commit($conn);
+    $_SESSION['success'] = 'Form submitted successfully.';
+
+} catch (Exception $e) {
+    mysqli_rollback($conn);
+    $_SESSION['error'] = 'Database error occurred.';
+    header('Location: index.html');
+    exit;
+}
+
+mysqli_close($conn);
