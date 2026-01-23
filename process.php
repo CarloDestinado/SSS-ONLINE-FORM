@@ -6,6 +6,12 @@ ini_set('display_errors', 1);
 // Include database configuration
 require_once 'config.php';
 
+// Set response header to JSON
+header('Content-Type: application/json');
+
+// Initialize response array
+$response = ['success' => false, 'message' => ''];
+
 // Check if form is submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Get and sanitize form data
@@ -20,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['sex'] = mysqli_real_escape_string($conn, trim($_POST['sex'] ?? ''));
     $data['civil_status'] = mysqli_real_escape_string($conn, trim($_POST['civil_status'] ?? ''));
     $data['tin'] = mysqli_real_escape_string($conn, trim($_POST['tin'] ?? ''));
-     $data['nationality'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['nationality'] ?? '')));
+    $data['nationality'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['nationality'] ?? '')));
     $data['religion'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['religion'] ?? '')));
     $data['place_of_birth'] = mysqli_real_escape_string($conn, strtoupper(trim($_POST['place_of_birth'] ?? '')));
     
@@ -132,8 +138,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // If there are validation errors
     if (!empty($errors)) {
-        $error_message = implode('<br>', $errors);
-    } else {
+        $response['message'] = implode('<br>', $errors);
+        echo json_encode($response);
+        exit;
+    }
     
     // Start transaction
     mysqli_begin_transaction($conn);
@@ -274,90 +282,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Commit transaction
         mysqli_commit($conn);
-
-        $success_message = 'SSS Personal Record submitted successfully! Data has been saved to the database.';
-
+        
+        $response['success'] = true;
+        $response['message'] = 'SSS Personal Record submitted successfully! Data has been saved to the database.';
+        
     } catch (Exception $e) {
         // Rollback transaction on error
         mysqli_rollback($conn);
-        $error_message = 'Database error: ' . $e->getMessage();
+        $response['message'] = 'Database error: ' . $e->getMessage();
     }
+    
 } else {
-    $error_message = 'Invalid request method';
+    $response['message'] = 'Invalid request method';
 }
 
 // Close database connection
 mysqli_close($conn);
+
+// Return JSON response
+echo json_encode($response);
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSS Form Submission Result</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .success {
-            background-color: #d4edda;
-            color: #155724;
-            padding: 15px;
-            border: 1px solid #c3e6cb;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-        .error {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 15px;
-            border: 1px solid #f5c6cb;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-        .button {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
-            border: none;
-            cursor: pointer;
-        }
-        .button:hover {
-            background-color: #0056b3;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <?php if (isset($success_message)): ?>
-            <div class="success">
-                <h2>Success!</h2>
-                <p><?php echo htmlspecialchars($success_message); ?></p>
-            </div>
-        <?php endif; ?>
-
-        <?php if (isset($error_message)): ?>
-            <div class="error">
-                <h2>Error</h2>
-                <p><?php echo $error_message; ?></p>
-            </div>
-        <?php endif; ?>
-
-        <a href="index.html" class="button">Return to Form</a>
-    </div>
-</body>
-</html>

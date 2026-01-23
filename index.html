@@ -19,13 +19,10 @@
             
             // Toggle home address visibility based on checkbox
             sameAsHomeAddressCheckbox.addEventListener('change', function() {
-                // Update hidden field value
-                document.getElementById('sameAsHomeAddressHidden').value = this.checked ? '1' : '0';
-
                 if (this.checked) {
                     homeAddressGroup.style.opacity = '0.5';
                     homeAddressGroup.style.pointerEvents = 'none';
-
+                    
                     // Construct address from place of birth
                     const pob = placeOfBirthField.value;
                     if (pob) {
@@ -55,7 +52,7 @@
                 if (sameAsHomeAddressCheckbox.checked) {
                     const pob = this.value;
                     const parts = pob.split(',').map(part => part.trim());
-
+                    
                     if (parts.length >= 2) {
                         document.getElementById('address_city').value = parts[0] || '';
                         document.getElementById('address_province').value = parts[1] || '';
@@ -65,9 +62,6 @@
                     } else {
                         document.getElementById('address_country').value = 'PHILIPPINES';
                     }
-
-                    // Update hidden field value
-                    document.getElementById('sameAsHomeAddressHidden').value = '1';
                 }
             });
             
@@ -157,13 +151,49 @@
                 }
             }
             
-            // Form submission - Allow traditional form submission
+            // Form submission
             form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
                 if (validateForm()) {
-                    // Allow the form to submit normally to process.php
-                    document.getElementById('sameAsHomeAddressHidden').value = sameAsHomeAddressCheckbox.checked ? '1' : '0';
-                } else {
-                    e.preventDefault(); // Prevent submission if validation fails
+                    const formData = new FormData(this);
+                    formData.append('same_as_home_address', sameAsHomeAddressCheckbox.checked ? '1' : '0');
+                    
+                    // Show loading state
+                    const submitBtn = form.querySelector('.btn-primary');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    submitBtn.disabled = true;
+                    
+                    fetch('process.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            successMessage.textContent = data.message;
+                            successMessage.style.display = 'block';
+                            window.scrollTo({top: 0, behavior: 'smooth'});
+                            
+                            setTimeout(() => {
+                                form.reset();
+                                successMessage.style.display = 'none';
+                                homeAddressGroup.style.opacity = '1';
+                                homeAddressGroup.style.pointerEvents = 'auto';
+                            }, 3000);
+                        } else {
+                            alert('Error: ' + (data.message || 'Submission failed'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Network error. Please try again.');
+                    })
+                    .finally(() => {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    });
                 }
             });
             
@@ -217,8 +247,8 @@
             <p class="form-subtitle">For Issuance of SS Number - Online Application</p>
         </div>
 
-        <!-- Success Message (will be shown after form submission) -->
-        <!-- Note: Actual success/error messages will be displayed on the process.php page after form submission -->
+        <!-- Success Message -->
+        <div id="successMessage" class="status-message success-message" style="display: none;">Form submitted successfully! Data has been saved to the database.</div>
 
         <!-- Main Form -->
         <form id="sssForm" action="process.php" method="POST" class="form-card">
@@ -343,7 +373,6 @@
                             <input type="checkbox" id="sameAsHomeAddress">
                             <label for="sameAsHomeAddress">The same with Home Address</label>
                         </div>
-                        <input type="hidden" name="same_as_home_address" id="sameAsHomeAddressHidden" value="0">
                     </div>
                 </div>
                 
