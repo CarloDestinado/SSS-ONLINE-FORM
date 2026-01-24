@@ -1,149 +1,181 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SSS Personal Record Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
 
-body {
-    background-color: #f4f6f8;
-    color: #333;
-    line-height: 1.5;
-    padding: 20px;
-}
 
-.container {
-    max-width: 1000px;
-    margin: 0 auto;
-    background-color: #ffffff;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('sssForm');
+        const sameAsHome = document.getElementById('sameAsHomeAddress');
+        const homeAddressGroup = document.getElementById('homeAddressGroup');
+        const resetBtn = document.getElementById('resetBtn');
 
-h1 {
-    font-size: 28px;
-    color: #003366;
-    text-align: center;
-    margin-bottom: 5px;
-}
+        // Toggle address
+        sameAsHome.addEventListener('change', function () {
+            if (this.checked) {
+                homeAddressGroup.style.opacity = '0.5';
+                homeAddressGroup.style.pointerEvents = 'none';
+            } else {
+                homeAddressGroup.style.opacity = '1';
+                homeAddressGroup.style.pointerEvents = 'auto';
+            }
+        });
 
-h3 {
-    font-size: 20px;
-    color: #0055a5;
-    margin-top: 25px;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #d1d9e6;
-    padding-bottom: 5px;
-}
+        // Uppercase text before submit
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('input[type="text"], textarea').forEach(el => {
+                el.value = el.value.toUpperCase();
+            });
+        });
 
-p {
-    text-align: center;
-    margin-bottom: 30px;
-    color: #555;
-    font-size: 14px;
-}
+        // Reset
+        resetBtn.addEventListener('click', function () {
+            if (confirm('Reset form?')) {
+                form.reset();
+                homeAddressGroup.style.opacity = '1';
+                homeAddressGroup.style.pointerEvents = 'auto';
+            }
+        });
+    });
+    </script>
+</head>
 
-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
+<body>
+<div class="container">
 
-form h3 {
-    grid-column: 1 / -1;
-}
+    <h1>SSS Personal Record Form</h1>
+    <p>Social Security System | Republic of the Philippines</p>
 
-form input[type="text"],
-form input[type="email"],
-form input[type="date"],
-form textarea,
-form select {
-    width: 100%;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    border: 1px solid #c4c4c4;
-    border-radius: 5px;
-    font-size: 14px;
-    transition: border 0.2s, box-shadow 0.2s;
-}
+    <!-- FORM -->
+    <form id="sssForm" action="process.php" method="POST">
 
-form input:focus,
-form textarea:focus,
-form select:focus {
-    border-color: #003366;
-    box-shadow: 0 0 5px rgba(0, 51, 102, 0.2);
-    outline: none;
-}
+        <!-- PERSONAL INFO -->
+        <h3>Personal Information</h3>
 
-form label {
-    display: inline-block;
-    margin-right: 15px;
-    font-size: 14px;
-    color: #333;
-}
+        <input type="text" name="last_name" placeholder="Last Name" required>
+        <input type="text" name="first_name" placeholder="First Name" required>
+        <input type="text" name="middle_name" placeholder="Middle Name">
+        <input type="text" name="suffix" placeholder="Suffix">
 
-input[type="radio"],
-input[type="checkbox"] {
-    margin-right: 5px;
-}
+        <input type="date" name="dob" required>
 
-textarea {
-    resize: vertical;
-    min-height: 60px;
-}
+        <label><input type="radio" name="sex" value="Male" required> Male</label>
+        <label><input type="radio" name="sex" value="Female"> Female</label>
 
-button {
-    background-color: #003366;
-    color: #fff;
-    border: none;
-    padding: 12px 25px;
-    margin: 10px 5px 0 0;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background 0.2s;
-}
+        <label><input type="radio" name="civil_status" value="Single" required> Single</label>
+        <label><input type="radio" name="civil_status" value="Married"> Married</label>
+        <label><input type="radio" name="civil_status" value="Widowed"> Widowed</label>
 
-button:hover {
-    background-color: #0055a5;
-}
+        <input type="text" name="tin" placeholder="TIN">
+        <input type="text" name="nationality" placeholder="Nationality" required>
+        <input type="text" name="religion" placeholder="Religion">
 
-#homeAddressGroup {
-    transition: opacity 0.3s ease;
-    grid-column: 1 / -1;
-}
+        <textarea name="place_of_birth" placeholder="Place of Birth" required></textarea>
 
-label[for="sameAsHomeAddress"] {
-    grid-column: 1 / -1;
-}
+        <label>
+            <input type="checkbox" id="sameAsHomeAddress" name="same_as_home_address" value="1">
+            Same as Home Address
+        </label>
 
-@media (max-width: 900px) {
-    form {
-        grid-template-columns: 1fr;
-    }
+        <!-- ADDRESS -->
+        <h3>Home Address</h3>
 
-    button {
-        width: 100%;
-        margin-bottom: 10px;
-    }
-}
+        <input type="text" name="address_unit" placeholder="House / Unit">
+        <input type="text" name="address_street" placeholder="Street">
+        <input type="text" name="address_subdivision" placeholder="Subdivision">
+        <input type="text" name="address_barangay" placeholder="Barangay">
 
-@media (max-width: 480px) {
-    h1 {
-        font-size: 22px;
-    }
+        <div id="homeAddressGroup">
+            <input type="text" name="address_city" placeholder="City" required>
+            <input type="text" name="address_province" placeholder="Province" required>
+            <input type="text" name="address_country" value="PHILIPPINES" required>
+            <input type="text" name="address_zip" placeholder="ZIP Code" required>
+        </div>
 
-    h3 {
-        font-size: 18px;
-    }
+        <!-- CONTACT -->
+        <h3>Contact Information</h3>
 
-    form input[type="text"],
-    form input[type="email"],
-    form input[type="date"],
-    form textarea,
-    form select {
-        font-size: 13px;
-        padding: 8px 10px;
-    }
-}
+        <input type="text" name="mobile" placeholder="Mobile Number" required>
+        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="text" name="telephone" placeholder="Telephone">
+
+        <!-- PARENTS -->
+        <h3>Parents Information</h3>
+
+        <input type="text" name="father_last_name" placeholder="Father Last Name">
+        <input type="text" name="father_first_name" placeholder="Father First Name">
+        <input type="text" name="father_middle_name" placeholder="Father Middle Name">
+        <input type="text" name="father_suffix" placeholder="Father Suffix">
+
+        <input type="text" name="mother_last_name" placeholder="Mother Last Name">
+        <input type="text" name="mother_first_name" placeholder="Mother First Name">
+        <input type="text" name="mother_middle_name" placeholder="Mother Middle Name">
+        <input type="text" name="mother_suffix" placeholder="Mother Suffix">
+
+        <!-- SPOUSE -->
+        <h3>Spouse</h3>
+
+        <input type="text" name="spouse_last_name" placeholder="Spouse Last Name">
+        <input type="text" name="spouse_first_name" placeholder="Spouse First Name">
+        <input type="text" name="spouse_middle_name" placeholder="Spouse Middle Name">
+        <input type="text" name="spouse_suffix" placeholder="Spouse Suffix">
+        <input type="date" name="spouse_dob">
+
+        <!-- CHILD -->
+        <h3>Child</h3>
+
+        <input type="text" name="child1_last_name" placeholder="Child Last Name">
+        <input type="text" name="child1_first_name" placeholder="Child First Name">
+        <input type="text" name="child1_middle_name" placeholder="Child Middle Name">
+        <input type="text" name="child1_suffix" placeholder="Child Suffix">
+        <input type="date" name="child1_dob">
+
+        <select name="child1_relationship">
+            <option value="Child">Child</option>
+            <option value="Legitimate Child">Legitimate Child</option>
+            <option value="Illegitimate Child">Illegitimate Child</option>
+        </select>
+
+        <label>
+            <input type="checkbox" name="additional_sheet" value="1">
+            Using additional sheet
+        </label>
+
+        <!-- EMPLOYMENT -->
+        <h3>Employment Information</h3>
+
+        <input type="text" name="se_profession" placeholder="Profession">
+        <input type="text" name="se_year_started" placeholder="Year Started">
+        <input type="text" name="se_monthly_earnings" placeholder="Monthly Earnings">
+
+        <input type="text" name="ofw_foreign_address" placeholder="OFW Address">
+        <input type="text" name="ofw_monthly_earnings" placeholder="OFW Earnings">
+
+        <input type="text" name="nws_spouse_sss" placeholder="Spouse SSS">
+        <input type="text" name="nws_spouse_income" placeholder="Spouse Income">
+
+        <label><input type="radio" name="flexi_fund" value="YES"> YES</label>
+        <label><input type="radio" name="flexi_fund" value="NO"> NO</label>
+
+        <!-- CERTIFICATION -->
+        <h3>Certification</h3>
+
+        <input type="text" name="printed_name" placeholder="Printed Name">
+        <input type="date" name="certification_date">
+
+        <!-- ACTIONS -->
+        <br><br>
+        <div class="certification">
+            <button type="button" id="resetBtn">Reset</button>
+            <button type="submit">Submit Application</button>
+        </div>
+
+    </form>
+
+</div>
+</body>
+</html> 

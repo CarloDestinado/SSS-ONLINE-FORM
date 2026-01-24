@@ -147,3 +147,6 @@ label[for="sameAsHomeAddress"] {
         padding: 8px 10px;
     }
 }
+
+.certification{height: auto; width: 100%; display: flex; flex-direction: row;}
+
