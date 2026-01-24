@@ -153,7 +153,7 @@ try {
 } catch (Exception $e) {
     mysqli_rollback($conn);
     $_SESSION['error'] = 'Database error occurred.';
-    header('Location: index.html');
+    header('Location: form.php');
     exit;
 }
 

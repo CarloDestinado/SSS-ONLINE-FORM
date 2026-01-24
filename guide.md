@@ -240,3 +240,40 @@ This guide explains the syntax and structure of the SSS Personal Record Form (in
 - **Function**: Allows JavaScript and CSS to target this specific element
 
 ================================
+
+## Part 7: Form Validation and Error Handling
+
+### Process Flow
+1. User submits form from `index.html` to `process.php`
+2. `process.php` validates all input data
+3. If validation fails, errors are stored in `$_SESSION['error']`
+4. User is redirected back to the form page to display errors
+
+### Validation Types Implemented
+
+#### Required Field Validation
+- Checks if required fields are empty
+- Example: `last_name`, `first_name`, `dob`, `sex`, `civil_status`, etc.
+
+#### Email Format Validation
+- Uses PHP's `FILTER_VALIDATE_EMAIL` to validate email format
+- Error message: "Invalid email format."
+
+#### Philippine Mobile Number Validation
+- Uses regex pattern `/^(09|639)\d{9}$/` to validate Philippine mobile numbers
+- Accepts formats like 09xxxxxxxxx or 639xxxxxxxxx
+- Error message: "Invalid Philippine mobile number."
+
+#### Custom Error Messages
+- Each validation failure adds a specific error message to the `$errors` array
+- Multiple errors are joined with `<br>` tags for HTML display
+
+### Error Display Mechanism
+- Errors are stored in `$_SESSION['error']` before redirecting
+- The form page should retrieve and display these errors to the user
+- Note: Current setup redirects to `form.php` but project contains `index.html`
+
+### Security Measures
+- All input values are cleaned using `mysqli_real_escape_string()` to prevent SQL injection
+- Text values are converted to uppercase when specified with the `upper` parameter
+- Email values are converted to lowercase
