@@ -2,7 +2,19 @@
 
 This guide explains the syntax and structure of the SSS Personal Record Form (index.html) file, divided into logical sections.
 
-## Part 1: Document Structure and Meta Tags
+---
+
+## Part 0: Languages used in this project
+
+- **PHP** — Server-side code. Examples: `process.php` (line 1), `read.php` (line 1), `create.php` (line 1), `update.php` (line 1), `delete.php` (line 1), `view_detail.php` (line 1), `process_crud.php` (line 1), `config.php` (line 1). Look for `<?php` at the top of these files.
+- **HTML** — Markup for pages and forms. Examples: `index.html` (line 1 `<!DOCTYPE html>`), `form.php` (line 5 `<!DOCTYPE html>`).
+- **JavaScript** — Client-side scripts for form behavior. Examples: `index.html` (lines 11-12), `form.php` (lines 13-14), `create.php` (lines 14-15), `update.php` (lines 41-42). Look for `<script>` blocks and `document.addEventListener`.
+- **CSS** — Styling rules in `style.css`. Linked from `index.html` (line 7) and other pages (e.g., `read.php` line 66).
+- **SQL** — Database schema and queries. See `database.sql` for `CREATE DATABASE` (line 2) and `CREATE TABLE` statements (lines 6, 44, 66, 89, 106, 124, 151).
+
+> These references point to where each language is used in the repository (file names followed by line numbers).
+
+## Part 1: Document Structure and Meta Tags 
 
 ### Syntax: `<!DOCTYPE html>`
 - **DOCTYPE**: Declaration that defines the document type as HTML5

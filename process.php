@@ -7,9 +7,16 @@ require_once 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $_SESSION['error'] = 'Invalid request method.';
-    header('Location: form.php');
+    header('Location: index.html');
     exit;
 }
+
+// CSRF token validation
+if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    $_SESSION['error'] = 'Invalid CSRF token.';
+    header('Location: index.html');
+    exit;
+} 
 
 function clean($conn, $value, $upper = false) {
     $value = trim($value ?? '');
@@ -104,10 +111,10 @@ if (!preg_match('/^(09|639)\d{9}$/', preg_replace('/\D/', '', $data['mobile'])))
 }
 
 if (!empty($errors)) {
-    $_SESSION['error'] = implode('<br>', $errors);
-    header('Location: form.php');
+    $_SESSION['error'] = implode('<br>', array_map('htmlspecialchars', $errors));
+    header('Location: index.html');
     exit;
-}
+} 
 
 mysqli_begin_transaction($conn);
 
@@ -151,10 +158,11 @@ try {
     $_SESSION['success'] = 'Form submitted successfully.';
 
 } catch (Exception $e) {
+    error_log($e->getMessage());
     mysqli_rollback($conn);
-    $_SESSION['error'] = 'Database error occurred.';
-    header('Location: form.php');
+    $_SESSION['error'] = 'An internal error occurred. Please try again later.';
+    header('Location: index.html');
     exit;
-}
+} 
 
 mysqli_close($conn);

@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 
+    <?php
+    session_start();
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    ?>
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -50,8 +56,29 @@
     <h1>SSS Personal Record Form</h1>
     <p>Social Security System | Republic of the Philippines</p>
 
+    <?php
+    // Display error messages if they exist
+    if (isset($_SESSION['error']) && !empty($_SESSION['error'])) {
+        echo '<div style="color: red; background-color: #ffe6e6; padding: 10px; margin: 10px 0; border: 1px solid #ff9999; border-radius: 4px;">';
+        echo $_SESSION['error'];
+        echo '</div>';
+        // Unset the error message so it doesn't show again on refresh
+        unset($_SESSION['error']);
+    }
+    
+    // Display success messages if they exist
+    if (isset($_SESSION['success']) && !empty($_SESSION['success'])) {
+        echo '<div style="color: green; background-color: #e6ffe6; padding: 10px; margin: 10px 0; border: 1px solid #99ff99; border-radius: 4px;">';
+        echo $_SESSION['success'];
+        echo '</div>';
+        // Unset the success message so it doesn't show again on refresh
+        unset($_SESSION['success']);
+    }
+    ?>
+
     <!-- FORM -->
     <form id="sssForm" action="process.php" method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
         <!-- PERSONAL INFO -->
         <h3>Personal Information</h3>

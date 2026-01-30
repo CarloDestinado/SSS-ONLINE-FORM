@@ -1,5 +1,8 @@
 <?php
 session_start();
+if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 ?>
 
 <!DOCTYPE html>
@@ -74,6 +77,7 @@ session_start();
     ?>
 
     <form id="sssForm" action="process.php" method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
         <h3>Personal Information</h3>
 
@@ -183,9 +187,9 @@ session_start();
         <input type="date" name="certification_date">
 
         <br><br>
-        <div class="certification">
-            <button type="button" id="resetBtn">Reset</button>
-            <button type="submit">Submit Application</button>
+        <div class="certification actions">
+            <button type="button" id="resetBtn" class="btn btn-secondary btn-sm">Reset</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
         </div>
 
     </form>

@@ -13,13 +13,14 @@ body {
 }
 
 .container {
-    max-width: 1000px;
+    width: 100%;
+    max-width: 1200px;
     margin: 0 auto;
     background-color: #ffffff;
-    padding: 30px;
+    padding: clamp(16px, 3vw, 30px);
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
+} 
 
 h1 {
     font-size: 28px;
@@ -123,9 +124,24 @@ label[for="sameAsHomeAddress"] {
         grid-template-columns: 1fr;
     }
 
-    button {
+    button,
+    .btn,
+    .btn-sm {
         width: 100%;
         margin-bottom: 10px;
+    }
+
+    .action-buttons,
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        width: 100%;
     }
 }
 
@@ -148,5 +164,22 @@ label[for="sameAsHomeAddress"] {
     }
 }
 
-.certification{height: auto; width: 100%; display: flex; flex-direction: row;}
+.certification{height: auto; width: 100%; display: flex; flex-direction: row; justify-content: flex-end; gap: 12px; flex-wrap: wrap;}
+
+/* Button utility classes */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:6px;text-decoration:none;border:none;cursor:pointer;font-size:14px;min-height:44px;line-height:1}
+.btn-sm{padding:8px 12px;font-size:13px;min-height:36px}
+.btn-primary{background:#003366;color:#fff}
+.btn-secondary{background:#666;color:#fff}
+.btn-danger{background:#f44336;color:#fff}
+.btn:focus{outline:2px solid rgba(0,51,102,0.15)}
+.actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.actions > *{margin:0}
+
+/* Align buttons in non-table views */
+.action-buttons{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:12px 0}
+.action-buttons > *{margin:0}
+
+.table .actions-column{text-align:right;white-space:nowrap} 
+
 
